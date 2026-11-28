@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trip Checklist — 旅遊行李確認清單</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">跳至主要清單內容</a>
+
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <p class="eyebrow">TRAVEL PACKING LEDGER</p>
+        <div class="title-row">
+          <h1 id="trip-title">Trip Checklist</h1>
+          <button type="button" id="edit-trip-btn" class="icon-btn subtle" aria-label="編輯清單標題與備忘">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"></path>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+            </svg>
+            <span class="btn-text">編輯標題</span>
+          </button>
+        </div>
+        <p id="trip-subtitle" class="subtitle">行前必備、護理備品、3C、穿著與不同旅遊風格補充清單</p>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="add-item-btn" class="btn btn-primary">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"></path>
+          </svg>
+          <span>新增項目</span>
+        </button>
+        <button type="button" id="add-category-btn" class="btn btn-secondary">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            <path d="M12 11v6M9 14h6"></path>
+          </svg>
+          <span>新增類別</span>
+        </button>
+        <button type="button" id="manage-data-btn" class="btn btn-ghost" popovertarget="data-menu">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1"></circle>
+            <circle cx="12" cy="5" r="1"></circle>
+            <circle cx="12" cy="19" r="1"></circle>
+          </svg>
+          <span>更多選項</span>
+        </button>
+        <div id="data-menu" popover class="popover-menu" aria-label="清單管理選項">
+          <button type="button" class="menu-item" id="reset-checks-btn">重置所有勾選狀態</button>
+          <button type="button" class="menu-item" id="export-json-btn">匯出 JSON 備份</button>
+          <button type="button" class="menu-item" id="import-json-btn">匯入 JSON 備份</button>
+          <hr class="menu-divider">
+          <button type="button" class="menu-item danger" id="restore-defaults-btn">還原為原始表格預設資料</button>
+        </div>
+        <input type="file" id="import-file-input" accept=".json,application/json" hidden>
+      </div>
+    </div>
+
+    <div class="container progress-panel" aria-label="打包進度摘要">
+      <div class="progress-stats">
+        <span class="progress-label">打包確認進度</span>
+        <span id="progress-summary" class="progress-count">0 / 0 項 (0%)</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-labelledby="progress-summary" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar-track">
+        <div class="progress-fill" id="progress-bar-fill"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="container main-layout">
+    <section class="toolbar" aria-label="搜尋與篩選">
+      <div class="search-box">
+        <label for="search-input" class="visually-hidden">搜尋項目或備註</label>
+        <svg class="search-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <path d="m21 21-4.3-4.3"></path>
+        </svg>
+        <input id="search-input" type="search" placeholder="搜尋項目名稱、備註或類別...">
+        <button type="button" id="clear-search-btn" class="clear-search-btn" aria-label="清除搜尋文字" hidden>✕</button>
+      </div>
+
+      <div class="filter-controls">
+        <div class="status-pills" role="group" aria-label="依確認狀態篩選">
+          <button type="button" class="pill active" data-status="all" aria-pressed="true">全部</button>
+          <button type="button" class="pill" data-status="unchecked" aria-pressed="false">未確認</button>
+          <button type="button" class="pill" data-status="checked" aria-pressed="false">已確認</button>
+        </div>
+
+        <div class="category-select-wrap">
+          <label for="category-filter" class="visually-hidden">依類別篩選</label>
+          <select id="category-filter" class="category-filter-select">
+            <option value="all">所有類別</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div id="checklist-container" class="checklist-sections">
+      <!-- Dynamic sections rendered here -->
+    </div>
+
+    <div id="empty-state" class="empty-state" hidden>
+      <p class="empty-title">找不到符合條件的項目</p>
+      <p class="empty-desc">可以調整搜尋關鍵字、切換篩選狀態，或直接新增一筆行李項目。</p>
+      <button type="button" id="empty-add-btn" class="btn btn-primary">新增項目</button>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <p>資料自動儲存於瀏覽器本機（LocalStorage），可隨時編輯、新增或匯出備份。</p>
+    </div>
+  </footer>
+
+  <!-- Live region for screen reader announcements -->
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Visible toast notification -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- Add / Edit Item Modal -->
+  <dialog id="item-dialog" class="modal" aria-labelledby="item-dialog-title" closedby="any">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1 id="item-dialog-title" class="modal-title">新增項目</h1>
+        <button type="button" class="icon-btn" id="item-dialog-close" aria-label="關閉視窗">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="item-form" class="modal-form">
+        <input type="hidden" id="item-id-input">
+
+        <div class="field">
+          <label for="item-category-select">類別 <span class="required-mark" aria-hidden="true">*</span></label>
+          <select id="item-category-select" required></select>
+        </div>
+
+        <div class="field">
+          <label for="item-name-input">項目名稱 <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="item-name-input" type="text" required maxlength="120" placeholder="例如：護照、行動電源、暈車藥" autofocus>
+        </div>
+
+        <div class="field">
+          <label for="item-note-input">備註</label>
+          <p id="item-note-hint" class="field-hint">可記錄數量、尺寸、隨身或託運提醒、購買建議等。</p>
+          <textarea id="item-note-input" rows="3" maxlength="400" aria-describedby="item-note-hint" placeholder="例如：隨身，準備夾鏈袋收納"></textarea>
+        </div>
+
+        <div class="field checkbox-field">
+          <input id="item-checked-input" type="checkbox">
+          <label for="item-checked-input">標記為已確認</label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="item-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary" id="item-save-btn">儲存項目</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Add / Edit Category Modal -->
+  <dialog id="category-dialog" class="modal" aria-labelledby="category-dialog-title" closedby="any">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1 id="category-dialog-title" class="modal-title">新增類別</h1>
+        <button type="button" class="icon-btn" id="category-dialog-close" aria-label="關閉視窗">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="category-form" class="modal-form">
+        <input type="hidden" id="category-id-input">
+
+        <div class="field">
+          <label for="category-name-input">類別名稱 <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="category-name-input" type="text" required maxlength="60" placeholder="例如：滑雪裝備、攝影器材" autofocus>
+        </div>
+
+        <div class="field">
+          <label for="category-banner-input">區段提醒標語（選填）</label>
+          <p id="category-banner-hint" class="field-hint">會顯示在該類別上方作為黃色醒目提示。</p>
+          <input id="category-banner-input" type="text" maxlength="120" aria-describedby="category-banner-hint" placeholder="例如：針對不同風格的旅行，可以補充的行李清單">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="category-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary" id="category-save-btn">儲存類別</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Edit Trip Title Modal -->
+  <dialog id="trip-dialog" class="modal" aria-labelledby="trip-dialog-title" closedby="any">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1 id="trip-dialog-title" class="modal-title">編輯清單資訊</h1>
+        <button type="button" class="icon-btn" id="trip-dialog-close" aria-label="關閉視窗">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <form id="trip-form" class="modal-form">
+        <div class="field">
+          <label for="trip-title-input">清單標題 <span class="required-mark" aria-hidden="true">*</span></label>
+          <input id="trip-title-input" type="text" required maxlength="80" autofocus>
+        </div>
+
+        <div class="field">
+          <label for="trip-subtitle-input">旅程備忘 / 副標題</label>
+          <input id="trip-subtitle-input" type="text" maxlength="140" placeholder="例如：2026 東京 5 天 4 夜・20吋登機箱">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" id="trip-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary">儲存設定</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Destructive Action Confirmation Modal -->
+  <dialog id="confirm-dialog" class="modal modal-sm" aria-labelledby="confirm-dialog-title" aria-describedby="confirm-dialog-desc">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h1 id="confirm-dialog-title" class="modal-title">確認操作</h1>
+      </div>
+      <p id="confirm-dialog-desc" class="confirm-desc"></p>
+      <form method="dialog" class="modal-actions">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>取消</button>
+        <button type="submit" value="confirm" id="confirm-ok-btn" class="btn btn-danger">確認</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
